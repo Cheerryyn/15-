@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Для тебя ❤️</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: "Arial", sans-serif;
+            background: url("любовь.jpg") center/cover no-repeat fixed;
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            pointer-events: none;
+        }
+        
+        .page {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+        }
+        
+        .big {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 36px;
+            color: #ff9ac7;
+            background: rgba(0, 0, 0, 0.55);
+            padding: 10px 20px;
+            border-radius: 20px;
+            white-space: nowrap;
+            z-index: 20;
+        }
+        
+        .overlay {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 32px;
+            padding: 110px 40px 40px;
+            flex-wrap: wrap;
+        }
+        
+        .left,
+        .right {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+        }
+        
+        .left {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        
+        .left img {
+            width: 220px;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 28px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+            transition: transform 0.25s ease;
+        }
+        
+        .left img:hover {
+            transform: scale(1.04);
+        }
+        
+        .left img:nth-child(2) {
+            margin-left: 40px;
+        }
+        
+        .right {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            width: 340px;
+        }
+        
+        .right h2 {
+            margin: 0;
+            font-size: 28px;
+            color: #ffc9e1;
+        }
+        
+        audio {
+            width: 100%;
+            border-radius: 14px;
+            outline: none;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: rgba(255, 105, 180, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+            padding: 12px 18px;
+            border-radius: 16px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-1px);
+            background: rgba(255, 105, 180, 0.28);
+        }
+        
+        .text-preview {
+            font-size: 15px;
+            line-height: 1.5;
+            opacity: 0.8;
+        }
+        
+        .line {
+            font-size: 18px;
+            opacity: 0.45;
+            margin: 6px 0;
+            padding: 8px 12px;
+            border-radius: 16px;
+            transition: all 0.25s ease;
+        }
+        
+        .active {
+            opacity: 1;
+            color: #fff;
+            background: rgba(255, 105, 180, 0.18);
+            font-size: 22px;
+            transform: scale(1.02);
+            box-shadow: 0 0 18px rgba(255, 105, 180, 0.25);
+        }
+        
+        .done {
+            display: none;
+        }
+        
+        .karaoke {
+            display: grid;
+            gap: 10px;
+            margin-top: 12px;
+            max-height: calc(5 * 54px);
+            overflow: hidden;
+        }
+        
+        .huge-text {
+            max-width: 960px;
+            margin: 30px auto 40px;
+            padding: 28px 32px;
+            background: rgba(0, 0, 0, 0.48);
+            border-radius: 30px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+            font-size: 28px;
+            line-height: 1.3;
+            color: #ffe8f6;
+        }
+        
+        .huge-text p {
+            margin: 0 0 22px;
+        }
+        
+        .letter-btn {
+            display: flex;
+            justify-content: center;
+            margin: 40px 0;
+        }
+        
+        .letter-btn button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: rgba(255, 105, 180, 0.25);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            color: #fff;
+            padding: 14px 32px;
+            border-radius: 20px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .letter-btn button:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 105, 180, 0.35);
+            box-shadow: 0 8px 25px rgba(255, 105, 180, 0.3);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: rgba(0, 0, 0, 0.85);
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+            border: 2px solid rgba(255, 105, 180, 0.3);
+            position: relative;
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 24px;
+            background: rgba(255, 105, 180, 0.3);
+            border: none;
+            color: white;
+            font-size: 28px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+        
+        .close-btn:hover {
+            background: rgba(255, 105, 180, 0.5);
+        }
+        
+        .modal-content p {
+            margin: 0 0 20px;
+            font-size: 18px;
+            line-height: 1.6;
+            color: #ffe8f6;
+        }
+        
+        .stats-panel {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px auto 0;
+            max-width: 980px;
+            padding: 0 20px;
+            flex-wrap: wrap;
+        }
+        
+        .stats-card {
+            flex: 1 1 320px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 105, 180, 0.25);
+            border-radius: 24px;
+            padding: 24px 28px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            color: #ffe8f6;
+        }
+        
+        .stats-card span {
+            display: block;
+            margin-top: 14px;
+            font-size: 28px;
+            font-weight: 700;
+            color: #ffb2d5;
+        }
+        
+        .timer-card div:first-child {
+            opacity: 0.8;
+            margin-bottom: 16px;
+            font-size: 16px;
+        }
+        
+        .timer-value {
+            font-size: 32px;
+            letter-spacing: 0.02em;
+            font-weight: 700;
+            color: #ffebf4;
+        }
+        
+        @media (max-width: 768px) {
+            .overlay {
+                flex-direction: column;
+                align-items: center;
+                padding: 100px 18px 100px;
+                gap: 20px;
+            }
+            .left {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 14px;
+            }
+            .left img {
+                width: 150px;
+                height: 150px;
+                margin-left: 0 !important;
+            }
+            .right {
+                width: 100%;
+                max-width: 420px;
+                text-align: center;
+            }
+            .right h2 {
+                font-size: 24px;
+            }
+            .big {
+                font-size: 24px;
+                top: 10px;
+                padding: 8px 16px;
+            }
+            .huge-text {
+                padding: 22px 18px;
+            }
+            .line {
+                font-size: 18px;
+            }
+            .modal-content {
+                padding: 24px;
+                max-height: 90vh;
+            }
+            .modal-content p {
+                font-size: 16px;
+            }
+            .close-btn {
+                width: 36px;
+                height: 36px;
+                font-size: 24px;
+            }
+            .stats-panel {
+                flex-direction: column;
+                gap: 16px;
+                padding: 0 16px;
+            }
+            .stats-card {
+                flex: none;
+                width: 100%;
+                max-width: 320px;
+                padding: 18px 20px;
+                margin: 0 auto;
+            }
+            .stats-card span {
+                font-size: 24px;
+            }
+            .timer-value {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page">
+        <div class="big">Тебе любимая 💗</div>
+
+        <div class="overlay">
+            <div class="left">
+                <img src="WhatsApp Image 2026-04-07 at 23.46.01 (1).jpeg" alt="Фото 1">
+                <img src="WhatsApp Image 2026-04-07 at 23.46.47.jpeg" alt="Фото 2">
+            </div>
+
+            <div class="right">
+                <h2>Песня для тебя</h2>
+                <audio id="audio" controls>
+                    <source src="music.mp3" type="audio/mp3">
+                    Ваш браузер не поддерживает аудио.
+                </audio>
+
+                <button id="playPause" class="btn" type="button">Воспроизвести / Пауза</button>
+
+
+                <div class="karaoke">
+                    <p class="line">I wanna be your vacuum cleaner</p>
+                    <p class="line">Breathin' in your dust</p>
+                    <p class="line">I wanna be your Ford Cortina</p>
+                    <p class="line">I will never rust</p>
+                    <p class="line">If you like your coffee hot</p>
+                    <p class="line">Let me be your coffee pot</p>
+                    <p class="line">You call the shots, babe</p>
+                    <p class="line">I just wanna be yours</p>
+                    <p class="line">Secrets I have held in my heart</p>
+                    <p class="line">Are harder to hide than I thought</p>
+                    <p class="line">Maybe I just wanna be yours</p>
+                    <p class="line">I wanna be yours, I wanna be yours</p>
+                    <p class="line">Wanna be yours</p>
+                    <p class="line">Wanna be yours</p>
+                    <p class="line">Wanna be yours</p>
+                    <p class="line">Let me be your 'leccy meter</p>
+                    <p class="line">And I'll never run out</p>
+                    <p class="line">Let me be the portable heater</p>
+                    <p class="line">That you'll get cold without</p>
+                    <p class="line">I wanna be your setting lotion (wanna be)</p>
+                    <p class="line">Hold your hair in deep devotion (how deep?)</p>
+                    <p class="line">At least as deep as the Pacific Ocean</p>
+                    <p class="line">I wanna be yours</p>
+                    <p class="line">Secrets I have held in my heart</p>
+                    <p class="line">Are harder to hide than I thought</p>
+                    <p class="line">Maybe I just wanna be yours</p>
+                    <p class="line">I wanna be yours, I wanna be yours</p>
+                    <p class="line">Wanna be yours</p>
+                    <p class="line">Wanna be yours</p>
+                    <p class="line">Wanna be yours</p>
+                    <p class="line">Wanna be yours</p>
+                    <p class="line">Wanna be yours</p>
+                    <p class="line">Wanna be yours</p>
+                    <p class="line">Wanna be yours</p>
+                    <p class="line">(Wanna be yours)</p>
+                    <p class="line">I wanna be your vacuum cleaner (wanna be yours)</p>
+                    <p class="line">Breathin' in your dust (wanna be yours)</p>
+                    <p class="line">I wanna be your Ford Cortina (wanna be yours)</p>
+                    <p class="line">I will never rust (wanna be yours)</p>
+                    <p class="line">I just wanna be yours (wanna be yours)</p>
+                    <p class="line">I just wanna be yours (wanna be yours)</p>
+                    <p class="line">I just wanna be yours (wanna be yours)</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-panel">
+            <div class="stats-card">
+                <div>Мы вместе</div>
+                <span id="relationshipDuration">2 месяца 2 дня</span>
+            </div>
+            <div class="stats-card timer-card">
+                <div>До 15 апреля 00:00 осталось</div>
+                <div id="countdown" class="timer-value">00д 00ч 00м 00с</div>
+            </div>
+        </div>
+
+        <div class="letter-btn">
+            <button id="openLetter">💌 Прочитать письмо</button>
+        </div>
+
+        <div id="letterModal" class="modal">
+            <div class="modal-content">
+                <button class="close-btn" id="closeLetter">&times;</button>
+                <div class="huge-text" style="background: none; border-radius: 0; padding: 0; margin: 0; box-shadow: none;">
+                    <p>Жаным, я люблю тебя очень сильно. Я думаю о тебе каждый божий день. Как только просыпаюсь утром — сразу беру телефон, чтобы написать тебе. Каждый день любуюсь твоими фотографиями, пересматриваю твои видеозаметки, потому что я без ума
+                        от тебя. Мне нравится твой голос, твои глаза, твои волосы — мне нравится в тебе всё. Я люблю, когда ты называешь меня «жан» или «любимый». Я не хочу тебя потерять.</p>
+                    <p>Иногда я думаю, что я недостаточно хорош для тебя. Я очень стеснительный, и, возможно, ты это замечаешь. Я не отправляю тебе видеозаметки, потому что мне сложно, я стесняюсь снимать себя и что-то говорить, как это делаешь ты. Я часто
+                        думаю о своих минусах и из-за этого закрываюсь. В тот раз ты, возможно, подумала, что я тебе не доверяю — но это совсем не так. Я просто очень ревновал, и потом винил себя за это, думал, что я недостаточно хороший.</p>
+                    <p>Когда мы встречаемся, я иногда боюсь показать свою любовь. Мне кажется, что я могу сделать что-то не так, и эти мысли меня останавливают. Но это не потому, что я не чувствую — наоборот, потому что чувствую слишком сильно.</p>
+                    <p>Я понимаю, что ты можешь быть занята, что рядом с тобой могут быть родные, и ты не всегда можешь ответить. Но почему-то я всё равно начинаю накручивать себя, переживать. Наверное, потому что ты для меня очень важна.</p>
+                    <p>Просто знай: всё, что я чувствую к тебе — это искренне. Я не играю, не притворяюсь. Я просто люблю тебя так, как умею. И даже если иногда я выгляжу неуверенным или тихим — внутри у меня очень сильные чувства к тебе. Я хочу стать лучше
+                        для тебя, сильнее, увереннее… потому что ты для меня правда многое значишь.</p>
+                    <p>Люблю тебя, жаным ❤️</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const audio = document.getElementById('audio');
+        const playPause = document.getElementById('playPause');
+        const lines = document.querySelectorAll('.karaoke .line');
+        const timings = [18, 21, 25, 29, 32, 36, 39, 42, 46, 50, 53, 57, 62, 66, 70, 75, 78, 81, 85, 89, 93, 96, 100, 103, 107, 110, 114, 119, 122, 126, 130, 133, 137, 140, 144, 146, 150, 153, 157, 160, 163, 167];
+
+        playPause.addEventListener('click', () => {
+            if (audio.paused) {
+                audio.play();
+            } else {
+                audio.pause();
+            }
+        });
+
+        audio.addEventListener('play', () => {
+            playPause.textContent = 'Пауза';
+        });
+
+        audio.addEventListener('pause', () => {
+            playPause.textContent = 'Воспроизвести';
+        });
+
+        audio.addEventListener('ended', () => {
+            playPause.textContent = 'Воспроизвести';
+            updateKaraoke();
+        });
+
+        function updateKaraoke() {
+            const currentTime = audio.currentTime;
+            let currentIndex = -1;
+            for (let i = 0; i < timings.length; i++) {
+                const start = timings[i];
+                const end = i + 1 < timings.length ? timings[i + 1] : audio.duration + 1;
+                if (currentTime >= start && currentTime < end) {
+                    currentIndex = i;
+                    break;
+                }
+            }
+            lines.forEach((line, index) => {
+                if (index < currentIndex) {
+                    line.classList.add('done');
+                    line.classList.remove('active');
+                } else if (index === currentIndex) {
+                    line.classList.add('active');
+                    line.classList.remove('done');
+                } else {
+                    line.classList.remove('active', 'done');
+                }
+            });
+        }
+
+        audio.addEventListener('timeupdate', updateKaraoke);
+        audio.addEventListener('loadedmetadata', updateKaraoke);
+
+        // Письмо модальное окно
+        const openLetterBtn = document.getElementById('openLetter');
+        const closeLetterBtn = document.getElementById('closeLetter');
+        const letterModal = document.getElementById('letterModal');
+
+        openLetterBtn.addEventListener('click', () => {
+            letterModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+
+        closeLetterBtn.addEventListener('click', () => {
+            letterModal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        });
+
+        letterModal.addEventListener('click', (e) => {
+            if (e.target === letterModal) {
+                letterModal.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }
+        });
+
+        const countdownElement = document.getElementById('countdown');
+        const relationshipDurationElement = document.getElementById('relationshipDuration');
+
+        function getPlural(value, forms) {
+            const absValue = Math.abs(value) % 100;
+            const lastDigit = absValue % 10;
+            if (absValue > 10 && absValue < 20) return forms[2];
+            if (lastDigit === 1) return forms[0];
+            if (lastDigit >= 2 && lastDigit <= 4) return forms[1];
+            return forms[2];
+        }
+
+        function formatRelationshipDuration(startDate) {
+            const now = new Date();
+            let years = now.getFullYear() - startDate.getFullYear();
+            let months = now.getMonth() - startDate.getMonth();
+            let days = now.getDate() - startDate.getDate();
+
+            if (days < 0) {
+                months -= 1;
+                const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+                days += prevMonth.getDate();
+            }
+            if (months < 0) {
+                years -= 1;
+                months += 12;
+            }
+
+            const monthText = `${months} ${getPlural(months, ['месяц', 'месяца', 'месяцев'])}`;
+            const dayText = `${days} ${getPlural(days, ['день', 'дня', 'дней'])}`;
+            return `${monthText} ${dayText}`;
+        }
+
+        function updateRelationshipDuration() {
+            const startDate = new Date('2026-02-05T00:00:00');
+            relationshipDurationElement.textContent = formatRelationshipDuration(startDate);
+        }
+
+        function updateCountdown() {
+            const targetDate = new Date('2026-04-15T00:00:00');
+            const now = new Date();
+            const diff = targetDate - now;
+
+            if (diff <= 0) {
+                countdownElement.textContent = 'Сейчас 15 апреля 💖';
+                return;
+            }
+
+            const seconds = Math.floor(diff / 1000) % 60;
+            const minutes = Math.floor(diff / 1000 / 60) % 60;
+            const hours = Math.floor(diff / 1000 / 60 / 60) % 24;
+            const days = Math.floor(diff / 1000 / 60 / 60 / 24);
+
+            countdownElement.textContent = `${String(days).padStart(2, '0')}д ${String(hours).padStart(2, '0')}ч ${String(minutes).padStart(2, '0')}м ${String(seconds).padStart(2, '0')}с`;
+        }
+
+        updateRelationshipDuration();
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+        setInterval(updateRelationshipDuration, 60 * 1000);
+    </script>
+</body>
+
+</html>
